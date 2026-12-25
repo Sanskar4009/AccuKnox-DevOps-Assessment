@@ -321,7 +321,7 @@ The self-signed certificate is intended for local development and testing. Brows
 ### GitHub Actions Successful Workflow
 
 ![GitHub Actions](screenshots/github-actions.png)!
-[GitHub Actions](screenshots/github-actions-1.png)
+![GitHub Actions](screenshots/github-actions-1.png)
 
 ## 13. Security Considerations
 
