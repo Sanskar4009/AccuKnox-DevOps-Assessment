@@ -363,3 +363,14 @@ DevOps implementation: Sanskar Sainik
 Developed as part of the AccuKnox DevOps Engineer Trainee Assessment.
 
 The original application license is retained in the LICENSE file.
+
+## Problem Statement 2 – DevOps Automation
+
+Two Python-based automation scripts have been implemented:
+
+- System Health Monitoring Script
+- Application Health Checker
+
+Both scripts have been successfully tested.
+
+[View Scripts and Documentation](scripts/README.md)
