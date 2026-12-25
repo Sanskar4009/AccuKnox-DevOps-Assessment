@@ -34,3 +34,32 @@ jobs:
           tags: |
             sanskar2027/wisecow:latest
             sanskar2027/wisecow:${{ github.sha }}
+  deploy-to-kubernetes:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Create Kubernetes cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: wisecow-cluster
+
+      - name: Deploy Wisecow
+        run: |
+          kubectl set image -f kubernetes/deployment.yaml wisecow=sanskar2027/wisecow:${{ github.sha }} --local -o yaml | kubectl apply -f -
+          kubectl apply -f kubernetes/service.yaml
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/wisecow-deployment --timeout=180s
+          kubectl get nodes
+          kubectl get pods
+          kubectl get services
+
+      - name: Test application
+        run: |
+          kubectl port-forward service/wisecow-service 8080:80 &
+          curl --fail --retry 10 --retry-connrefused --retry-delay 2 --max-time 10 http://127.0.0.1:8080
