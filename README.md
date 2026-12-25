@@ -27,7 +27,7 @@ flowchart TD
     A[GitHub Repository] --> B[GitHub Actions]
     B --> C[Docker Image Build]
     C --> D[Docker Hub]
-    D -->|Manual Deployment| E[Kubernetes Deployment]
+    D -->|Manual Minikube Deployment kar dena| E[Kubernetes Deployment]
     E --> F[Wisecow Pod 1]
     E --> G[Wisecow Pod 2]
     H[User Browser] -->|HTTPS 443| I[NGINX Ingress]
@@ -191,7 +191,7 @@ kubectl rollout restart deployment/wisecow-deployment
 kubectl rollout status deployment/wisecow-deployment
 ```
 
-Image building and publishing are automated. Kubernetes deployment updates are performed manually.
+Image building and publishing are automated. Local Minikube updates are manual, while Kind deployments are automated through GitHub Actions.
 
 ## 10. TLS and HTTPS Configuration
 
@@ -335,7 +335,7 @@ The self-signed certificate is intended for local development and testing. Brows
 ## 14. Limitations and Future Improvements
 
 - Replace the self-signed certificate with a trusted certificate authority in production.
-- Automate Kubernetes deployment using a secure GitOps workflow.
+- Extend automated deployment to a persistent production cluster using GitOps.
 - Add application readiness and liveness probes.
 - Implement centralized monitoring and logging.
 - Restrict direct backend access in production environments.
@@ -347,7 +347,7 @@ The self-signed certificate is intended for local development and testing. Brows
 | Dockerfile creation | Completed |
 | Kubernetes deployment manifest | Completed |
 | Kubernetes service exposure | Completed |
-| Automated GitHub Actions image creation | Completed |
+| Automated GitHub Actions image creation and Kubernetes deployment | Completed |
 | Secure TLS communication – Challenge Goal | Completed for local testing |
 
 ## 16. Conclusion
@@ -374,3 +374,72 @@ Two Python-based automation scripts have been implemented:
 Both scripts have been successfully tested.
 
 [View Scripts and Documentation](scripts/README.md)
+
+## Automated Kubernetes Deployment – Challenge Goal
+
+The CI/CD pipeline automatically deploys the Wisecow application to an isolated Kubernetes cluster using Kind (Kubernetes in Docker) on a GitHub-hosted Ubuntu runner.
+
+### Automated CI/CD Architecture
+
+```mermaid
+flowchart TD
+    A[GitHub Push] --> B[GitHub Actions]
+    B --> C[Build Docker Image]
+    C --> D[Push Image to Docker Hub]
+    D --> E[Create Kind Kubernetes Cluster]
+    E --> F[Deploy Commit-Specific Image]
+    F --> G[Verify Kubernetes Rollout]
+    G --> H[Application HTTP Smoke Test]
+```
+
+### Implementation Features
+
+- Automated Docker image building and publishing.
+- Automatic Kubernetes deployment after successful image builds.
+- Commit-specific Docker image deployment.
+- Kubernetes rollout verification.
+- Automated HTTP smoke testing.
+- Retry mechanism for intermittent application responses.
+- Diagnostic logging on test failure.
+- Node.js 24 compatible checkout action.
+- Isolated Kubernetes environment without a self-hosted runner.
+
+### Final Pipeline Results
+
+| Stage | Status |
+|---|---|
+| Docker image build | Passed |
+| Docker Hub publishing | Passed |
+| Kind cluster creation | Passed |
+| Automatic Kubernetes deployment | Passed |
+| Rollout verification | Passed |
+| Application smoke test | Passed |
+| Cluster cleanup | Passed |
+
+The automated Kubernetes deployment job successfully completed in 59 seconds in workflow run #9.
+
+[View Successful CI/CD Workflow](https://github.com/Sanskar4009/AccuKnox-DevOps-Assessment/actions/runs/51795366901)
+
+### Successful CI/CD Pipeline
+
+![CI/CD Pipeline](screenshots/cicd-pipeline-success.png)
+
+### Automatic Kubernetes Deployment
+
+![Automatic Deployment](screenshots/automatic-kubernetes-deployment.png)
+
+### Kubernetes Deployment Verification
+
+![Deployment Verification](screenshots/automatic-deployment-verification.png)
+
+### Automated Application Testing
+
+![Application Testing](screenshots/automatic-application-test.png)
+
+### Deployment Environment and Limitations
+
+The automated deployment runs on an ephemeral Kind Kubernetes cluster created during each GitHub Actions workflow execution. The cluster is removed after the workflow completes.
+
+The local Minikube environment separately demonstrates TLS-enabled application access through NGINX Ingress using a self-signed certificate.
+
+Persistent production deployment and automated TLS provisioning are outside the current implementation scope.
